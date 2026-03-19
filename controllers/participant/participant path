@@ -1,0 +1,32 @@
+"""Sample Webots controller for the square path benchmark."""
+
+from controller import Robot
+
+robot = Robot()
+
+leftWheel = robot.getDevice('left wheel')
+rightWheel = robot.getDevice('right wheel')
+rightWheelSensor = robot.getPositionSensor('right wheel sensor')
+rightWheelSensor.enable(16)
+
+for i in range(0, 4):
+    # First set both wheels to go forward, so the robot goes straight.
+    leftWheel.setPosition(1000)
+    rightWheel.setPosition(1000)
+
+    # Wait for the robot to reach a corner.
+    robot.step(3900)
+
+    # Then, set the right wheel backward, so the robot will turn right.
+    leftWheel.setPosition(1000)
+    rightWheel.setPosition(-1000)
+
+    # Wait until the robot has turned 90 degrees clockwise.
+    valor_inicial_viragem = rightWheelSensor.getValue()
+
+    while valor_inicial_viragem - rightWheelSensor.getValue() < 0.8:
+        robot.step(16)
+
+# Stop the robot when path is completed.
+leftWheel.setVelocity(0)
+rightWheel.setVelocity(0)
